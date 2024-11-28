@@ -56,27 +56,56 @@ En modifiant le subnet whitelist en 192.168.0.0 et en mettant les 2 forwards en 
 
 ## Identification du problème : 
 
-Expliquez, du point de vue de l'utilisateur, ce qui ne marche pas dans l'infrastructure.  Utilisez pour cela les outils utilisateurs (ping, links, mutt, ...) et montrez les outputs obtenus.  
+Après avoir démarrer le réseau, lancer touts les protocoles sur les serveurs et donner une adresse ip au client avec la commande dhclient. Je commence à vérifier le réseau avec un ping vers internet 8.8.8.8 (fig 1.1) et tout se passe bien. Ensuite de décide de faire un dig vers www.google.com (fig 1.2), je reçois une réponse mais avec un certains temps d'attente qui me surprend. Je fais un dig vers www.woodytoys.lab pour vérifier le SOA et là je ne reçois aucune réponse (fig 1.3). Pour finir je décide de vérifier le DNS inverse et là encore une fois je ne reçois aucune réponse (fig 1.4).  
+
+![ping 8 8 8 8](https://github.com/user-attachments/assets/98e26f55-1321-4815-8c13-4ad22f79eaf0) fig 1.1
+
+![dig google com 6 answers](https://github.com/user-attachments/assets/5ceaf576-fedc-42a3-b74f-81db1df05515) fig 1.2
+
+![dig woodytoys issue](https://github.com/user-attachments/assets/4dd9e274-5972-4b5d-9bfe-7f998a811ad5) fig 1.3
+
+![dig inverse qui pose problème](https://github.com/user-attachments/assets/c49e8472-8302-4e70-b941-e468e77e6759) fig 1.4
+
 
 ## Collecte des symptômes : 
 
-Quels outils d'investigation sont intéressants dans cette situation ? Pour chacun d'eux : 
-Nommez-le 
-Indiquez sur quelle machine (ou lien) vous l'utilisez, et avec quels paramètres 
-Donnez un screenshot de l'output obtenu 
-Indiquez ce que vous déduisez de cet output
-Liste des outils : Wireshark, ping, traceroute, ip a, dig/nslookup, netstat, affichage de fichiers systèmes, affichage de logs, nmap, ... 
+Avec identification du problème, je peux déjà savoir que le DHCP n'a aucun problème et qu'il est bien configurer puisque j'arrive à ping vers internet.
+Je peux aussi me douter que le DNS à un problème donc soit le résolveur ou le SOA sont mal configuré. Surtout que le dig vers woodytoys renvoie un statut "NXDOMAIN" ce qui veut dire que le domaine n'existe pas et l'ip du SOA n'apparait pas non plus dans le dig. 
+
+Je décide de faire une trace wireshark entre le pc du directeur et le switch lors du ping vers www.woodytoys.lab (fig 2.1)
+
+![trace directeur switch](https://github.com/user-attachments/assets/4dd4d42a-42ef-44d0-b348-9c635ddf59e9) fig 2.1
+
+Nous pouvons affirmer que les requêtes DNS sont correctement dirigées vers 192.168.0.2, mais le serveur SOA ne connait pas le serveur www.woodytoys.lab alors qu'il est sensé faire la connexion entre le résolveur et woodytoys. Je décide donc d'aller voir dans les fichier de configuration DNS dans le SOA.
+
+Le fichier SOA se trouve bien dans le chemin etc/bind/named.conf et il tourne bien sur le SOA (fig 2.2), puis la commande netstat -lnptu pour analyser les ports ouverts (fig 2.3)
+
+![named conf tourne bien](https://github.com/user-attachments/assets/561b0699-af19-40dd-8874-b65c74d17a71) fig 2.2
+
+![par le bon port du SOA](https://github.com/user-attachments/assets/b8dfd1a1-04e8-42f2-bb60-ec235e62e8b7) fig 2.3
+
+ps nous indique que le processus est bien en marche, mais netstat nous procure un résultat anormal. Le serveur écoute en effet sur le port 53, mais uniquement sur 127.0.0.1, qui est l'adresse liée à son interface de loopback.
+
+Je vois clairement un problème sur le processus et je vérifie avec un cat le fichier named.conf.
+
+![cat named conf](https://github.com/user-attachments/assets/d87003e9-dc9b-45d6-a839-bc315267c3f5)
+
+Il y a clairement un problème puisque le SOA n'écoute que sur l'adresse 127.0.0.1
+
 
 ## Description du problème : 
 
-Où se trouve l'erreur?   
-Quel est le lien entre les symptômes et cette erreur? 
+Les différents dig et la trace Wireshark fait précédemment nous permettent de dire que le problème se trouve principalement sur le SOA. 
+Lorsque le client souhaite ping vers le serveur www.woodytoys.lab passe d'abord par le résolveur qui lui envoie la requête au serveur SOA mais puisqu'il n'écoute que sur l'adresse 127.0.0.1 il ne connait pas woodytoys alors que c'est normalement son role.
+Incapable de répondre à la requête du client, le résolveur se dirige donc vers la zone par défaut (zone racine . , Internet). Puisque le domaine woodytoys.lab n'existe pas sur Internet.   
 
 ## Proposition de solution : 
 
-Que faire pour régler le problème? 
-Comment valider que le problème est effectivement résolu? Donnez les commandes à utiliser et prouver que le bug est résolu en montrant l'output obtenu.
+Le problème peut être résolu en configurant bien le fichier named.conf qui se trouve sur le chemin etc/bind/named.conf dans le serveur SOA. Il suffit de modifier l'adresse sur laquelle le SOA écoute par 192.168.0.3 au lieu de 127.0.0.1 dans le bloc listen-on.
 
+Le client est maintenant capable de ping vers le serveur www.woodytoys.lab : 
+
+![tout fonctionne](https://github.com/user-attachments/assets/a2775c5e-b950-4a8d-802c-bc44ff8a326e)
 
 
 # Situation 3 : 

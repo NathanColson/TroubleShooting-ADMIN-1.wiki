@@ -20,6 +20,10 @@ Pour vérifier le bon fonctionnement du SOA, j'ai fais un dig en passant directe
 
 J'ai décidé de faire une trace Wireshark entre le switch et le résolveur (fig 2.1). Je peux constater que le résolveur (son ip 192.168.0.2) et la on peut confirmer que le résolveur refuse que je ping vers www.google.com donc il faut aller vérifier les fichiers dans le résolveur. 
 
+J'ai ensuite décidé de regarder si le fichier named.conf se trouvais bien au etc/bind/ dans le résolveur (fig 2.2). Suite à ça j'ai regardé le fichier named.conf pour checker si tout était en ordre et j'ai tout de suite remarquer que le subnet /24 n'autorise que les ip sur le serveur 192.168.1.0 alors que nous sommes sur le serveur 192.168.0.0 (fig 2.3).
+
+Puisque le DNS inverse ne fonctionnait pas c'était simplement les 2 forward qui étaient mal configuré (fig 2.4).
+
  
 ![sit 1 wireshark](https://github.com/user-attachments/assets/c203896d-6d6e-40eb-8cc4-7005da222af0) fig 2.1
 
@@ -34,13 +38,18 @@ J'ai décidé de faire une trace Wireshark entre le switch et le résolveur (fig
 
 ## Description du problème : 
 
-Où se trouve l'erreur?   
-Quel est le lien entre les symptômes et cette erreur? 
+Le problème était bien sur le résolveur qui était mal configurer. Le problème de requête refusé sur le dig www.google.com et sur la trace wireshark venait du faite le subnet whitelist était mal configuré car il autorisait les adresses ip sur le réseaux 192.168.0.0 en /24 alors qu'il n'autorisait que le réseaux 192.168.1.0/24. 
+
+Pour le reverse DNS le manque de forward only dans les zones présentes dans le fichier de configuration du resolver empechaient le bon fonctionnement du DNS inverse.
+
 
 ## Proposition de solution : 
 
-Que faire pour régler le problème? 
-Comment valider que le problème est effectivement résolu? Donnez les commandes à utiliser et prouver que le bug est résolu en montrant l'output obtenu.
+En modifiant le subnet whitelist en 192.168.0.0 et en mettant les 2 forwards en forward only dans le fichier named.conf dans le résolveur ça permet de régler le problème. Il ne faut pas oublier de redémarrer le réseaux, le relacer les différents protocoles et de donner une ip au client et le ping vers www.google.com et le dig vers www.woodytoys et le DNS inverse fonctionnent. (voir les 2 images ci dessous)
+ 
+![sit 1 ping qui fonctionne bien](https://github.com/user-attachments/assets/e4c66dc5-441a-4a48-9c87-872ec203f9da)
+
+![sit 1 DNS inverse qui fonctionne](https://github.com/user-attachments/assets/543b5f6d-455c-4c73-93c4-aac3ac433dc4)
 
 
 # Situation 2 : 

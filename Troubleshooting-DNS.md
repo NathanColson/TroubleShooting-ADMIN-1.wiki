@@ -2,8 +2,9 @@
 
 ## Identification du problème : 
 
-Pour la situation 1, j'ai commencé par activé le dhcpd sur le serveur dhcp, le DNS sur resolveur et le SOA. J'ai donné une IP au client direction et j'ai ping internet (8.8.8.8) pour vérifier internet et le ping fonctionne (fig 1.1). J'ai ensuite ping www.google.com et www.woodytoys.lab et là il y a un problème de name resolution. J'ai ensuite fait un dig www.google.com pour avoir des informations plus précise (fig 1.2) et un dig avec un DNS inverse pour voir si ça fonctionnait (fig 1.3) et dans les 2 cas je reçois une réponse inattendue.
-Pour vérifier le bon fonctionnement du SOA, j'ai fais un dig en passant directement par le SOA vers woodytoys et tout est OK (fig 1.4).
+Pour la situation 1, j'ai commencé par activer le DHCPD sur le serveur DHCP, le DNS sur le résolveur et le SOA. J'ai attribué une IP au client Direction et j'ai effectué un ping vers Internet (8.8.8.8) pour vérifier la connectivité. Le ping fonctionne correctement (fig. 1.1). Ensuite, j'ai fait un ping vers www.google.com et www.woodytoys.lab, mais il y a un problème de résolution de noms. J'ai donc utilisé la commande dig www.google.com pour obtenir des informations plus détaillées (fig. 1.2) et réalisé un dig avec un DNS inverse pour vérifier si celui-ci fonctionnait (fig. 1.3). Dans les deux cas, je reçois une réponse inattendue.
+
+Pour vérifier le bon fonctionnement du SOA, j'ai effectué un dig en passant directement par celui-ci vers woodytoys et tout semble correct (fig. 1.4).
 
 ![sit 1 ping probleme](https://github.com/user-attachments/assets/7828bc86-c4be-4043-89ba-6e3b3cfc96b7) fig 1.1
 ![dig google issue](https://github.com/user-attachments/assets/fde2fa5e-153c-4194-92e2-3b6387fc832f) fig 1.2
@@ -13,16 +14,16 @@ Pour vérifier le bon fonctionnement du SOA, j'ai fais un dig en passant directe
 
 ## Collecte des symptômes : 
 
-- Avec le ping vers internet (fig 1.1), je constate que le ping nous renvoie les bonnes valeurs et que donc le dhcpd est bien configuré.  
-- Avec le dig www.google.com (fig 1.3), j'observe qu'il y a un problème de "recursion request" et que le status est "refusé".
-- Avec le dig vers woodytoys (fig 1.4), en sachant que tout fonctionne je peux conclure que le SOA est bien configuré et que le problème vient surement du résolveur. 
-- Le dig DNS inverse (fig 1.3), ne fonctionne pas non plus car le client ne reçois aucune réponse. Ce qui pourrait faire penser à une mauvaise configuration du résolveur au niveau des requêtes récursives. 
+- Avec le ping vers Internet (fig. 1.1), je constate que tout fonctionne correctement, confirmant que le DHCPD est bien configuré.
+- Avec le dig [www.google.com](http://www.google.com/) (fig. 1.2), j'observe un problème de "Recursion Request" avec un statut "Refusé".
+- Le dig vers woodytoys (fig. 1.4) fonctionne correctement, ce qui montre que le SOA est bien configuré. Le problème semble provenir du résolveur.
 
-J'ai décidé de faire une trace Wireshark entre le switch et le résolveur (fig 2.1). Je peux constater que le résolveur (son ip 192.168.0.2) et la on peut confirmer que le résolveur refuse que je ping vers www.google.com donc il faut aller vérifier les fichiers dans le résolveur. 
 
-J'ai ensuite décidé de regarder si le fichier named.conf se trouvais bien au etc/bind/ dans le résolveur (fig 2.2). Suite à ça j'ai regardé le fichier named.conf pour checker si tout était en ordre et j'ai tout de suite remarquer que le subnet /24 n'autorise que les ip sur le serveur 192.168.1.0 alors que nous sommes sur le serveur 192.168.0.0 (fig 2.3).
+Le dig DNS inverse (fig. 1.3) ne fonctionne pas non plus, car le client ne reçoit aucune réponse. Cela indique une probable mauvaise configuration des requêtes récursives au niveau du résolveur.
+Pour confirmer cette hypothèse, j'ai capturé une trace Wireshark entre le switch et le résolveur (fig. 2.1). J'ai pu observer que le résolveur (IP : 192.168.0.2) refuse les requêtes liées à www.google.com. J'ai donc examiné les fichiers de configuration du résolveur.
 
-Puisque le DNS inverse ne fonctionnait pas c'était simplement les 2 forward qui étaient mal configuré (fig 2.4).
+
+Après avoir confirmé la présence du fichier named.conf dans /etc/bind/ (fig. 2.2), j'ai inspecté son contenu. J'ai remarqué que le sous-réseau autorisé (/24) n'incluait que les adresses du réseau 192.168.1.0 alors que nous utilisons 192.168.0.0 (fig. 2.3). De plus, les forwarders pour le DNS inverse étaient mal configurés (fig. 2.4).
 
  
 ![sit 1 wireshark](https://github.com/user-attachments/assets/c203896d-6d6e-40eb-8cc4-7005da222af0) fig 2.1
@@ -38,10 +39,9 @@ Puisque le DNS inverse ne fonctionnait pas c'était simplement les 2 forward qui
 
 ## Description du problème : 
 
-Le problème était bien sur le résolveur qui était mal configurer. Le problème de requête refusé sur le dig www.google.com et sur la trace wireshark venait du faite le subnet whitelist était mal configuré car il autorisait les adresses ip sur le réseaux 192.168.0.0 en /24 alors qu'il n'autorisait que le réseaux 192.168.1.0/24. 
+Le problème provenait du résolveur mal configuré. Les requêtes refusées (fig. 1.2, fig. 2.1) étaient dues à une liste blanche de sous-réseaux incorrecte, n'autorisant que le réseau 192.168.1.0/24 au lieu de 192.168.0.0/24.
 
-Pour le reverse DNS le manque de forward only dans les zones présentes dans le fichier de configuration du resolver empechaient le bon fonctionnement du DNS inverse.
-
+Quant au DNS inverse, les forwarders manquaient de l'option forward only, ce qui empêchait son fonctionnement.
 
 ## Proposition de solution : 
 
@@ -56,7 +56,14 @@ En modifiant le subnet whitelist en 192.168.0.0 et en mettant les 2 forwards en 
 
 ## Identification du problème : 
 
-Après avoir démarrer le réseau, lancer touts les protocoles sur les serveurs et donner une adresse ip au client avec la commande dhclient. Je commence à vérifier le réseau avec un ping vers internet 8.8.8.8 (fig 1.1) et tout se passe bien. Ensuite de décide de faire un dig vers www.google.com (fig 1.2), je reçois une réponse mais avec un certains temps d'attente qui me surprend. Je fais un dig vers www.woodytoys.lab pour vérifier le SOA et là je ne reçois aucune réponse (fig 1.3). Pour finir je décide de vérifier le DNS inverse et là encore une fois je ne reçois aucune réponse (fig 1.4).  
+Après avoir démarré le réseau, lancé tous les protocoles sur les serveurs, et attribué une adresse IP au client avec la commande dhclient, j’ai commencé par tester la connectivité. Un ping vers 8.8.8.8 est concluant, confirmant que le réseau est opérationnel (fig 1.1).
+
+Ensuite, j’ai effectué un dig vers [www.google.com](http://www.google.com/). Bien que je reçoive une réponse, le délai d’attente est inhabituellement élevé (fig 1.2). Je poursuis avec un dig vers [www.woodytoys.lab](http://www.woodytoys.lab/), mais cette fois-ci, aucune réponse n’est reçue (fig 1.3). Enfin, je teste la résolution DNS inverse avec un dig inverse, mais là encore, aucune réponse (fig 1.4).
+
+Observations initiales :
+- Ping vers internet (8.8.8.8) : OK.
+- Dig vers [www.google.com](http://www.google.com/) : Réponse avec délai inhabituel.
+- Dig vers [www.woodytoys.lab](http://www.woodytoys.lab/) et DNS inverse : Échec complet.
 
 ![ping 8 8 8 8](https://github.com/user-attachments/assets/98e26f55-1321-4815-8c13-4ad22f79eaf0) fig 1.1
 
@@ -69,16 +76,23 @@ Après avoir démarrer le réseau, lancer touts les protocoles sur les serveurs 
 
 ## Collecte des symptômes : 
 
-Avec identification du problème, je peux déjà savoir que le DHCP n'a aucun problème et qu'il est bien configurer puisque j'arrive à ping vers internet.
-Je peux aussi me douter que le DNS à un problème donc soit le résolveur ou le SOA sont mal configuré. Surtout que le dig vers woodytoys renvoie un statut "NXDOMAIN" ce qui veut dire que le domaine n'existe pas et l'ip du SOA n'apparait pas non plus dans le dig. 
+Les premiers tests indiquent que le serveur DHCP fonctionne correctement, car l’adresse IP est bien attribuée au client. Cependant, un problème de DNS est clairement présent, probablement lié au résolveur ou au SOA.
 
-Je décide de faire une trace wireshark entre le pc du directeur et le switch lors du ping vers www.woodytoys.lab (fig 2.1)
+Analyse des résultats :
+
+Dig vers woodytoys.lab renvoie un statut NXDOMAIN, indiquant que le domaine est inconnu (fig 1.3).
+Aucune IP du SOA n’est visible dans les résultats, confirmant une absence de configuration ou un mauvais fonctionnement du SOA.
+
+Pour approfondir, j’ai capturé une trace Wireshark lors d’un ping depuis le PC du directeur vers [www.woodytoys.lab](http://www.woodytoys.lab/). Cette trace montre que les requêtes DNS sont bien transmises au résolveur (192.168.0.2), mais celui-ci ne reçoit pas de réponse valide du SOA (fig 2.1).
 
 ![trace directeur switch](https://github.com/user-attachments/assets/4dd4d42a-42ef-44d0-b348-9c635ddf59e9) fig 2.1
 
-Nous pouvons affirmer que les requêtes DNS sont correctement dirigées vers 192.168.0.2, mais le serveur SOA ne connait pas le serveur www.woodytoys.lab alors qu'il est sensé faire la connexion entre le résolveur et woodytoys. Je décide donc d'aller voir dans les fichier de configuration DNS dans le SOA.
+Je décide alors de vérifier les fichiers de configuration DNS sur le serveur SOA.
 
-Le fichier SOA se trouve bien dans le chemin etc/bind/named.conf et il tourne bien sur le SOA (fig 2.2), puis la commande netstat -lnptu pour analyser les ports ouverts (fig 2.3)
+Diagnostic sur le SOA :
+
+Le fichier de configuration named.conf est présent dans /etc/bind/named.conf et le service DNS est actif (fig 2.2).
+Une analyse des ports avec netstat -lnptu révèle que le serveur DNS écoute uniquement sur 127.0.0.1 (interface loopback), ce qui est incorrect (fig 2.3).
 
 ![named conf tourne bien](https://github.com/user-attachments/assets/561b0699-af19-40dd-8874-b65c74d17a71) fig 2.2
 

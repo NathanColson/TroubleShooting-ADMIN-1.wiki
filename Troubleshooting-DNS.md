@@ -112,23 +112,54 @@ Le client est maintenant capable de ping vers le serveur www.woodytoys.lab :
 
 ## Identification du problème : 
 
-Expliquez, du point de vue de l'utilisateur, ce qui ne marche pas dans l'infrastructure.  Utilisez pour cela les outils utilisateurs (ping, links, mutt, ...) et montrez les outputs obtenus.  
+Pour trouver ou ce trouve le problème je décide de vérifier le protocole DHCP en faisant un ping vers internet (8.8.8.8). Tout fonctionne bien !
+
+![ping internet fonctionne](https://github.com/user-attachments/assets/037cfb23-a6e4-4ea9-b95b-4df9d37f6306)
+
+Je décide donc de faire un ping vers www.google.com puis un dig vers un serveur interne www.woodytoys.lab. Le ping vers www.google.com me renvoie la réponse attendu mais le dig vers le serveur interne me renvoie un réponse inattendu.
+
+ 
+![ping google ok](https://github.com/user-attachments/assets/8af97f12-83ef-4dca-81d8-57dc73d55d5b)
+
+![dig woodytoys issue](https://github.com/user-attachments/assets/67126c15-e638-4bef-afff-4662a7321e48)
+
+Je peux donc conclure dans un premier temps que le client direction arrive a joindre des serveurs distants mais pas des serveurs internes.
 
 ## Collecte des symptômes : 
 
-Quels outils d'investigation sont intéressants dans cette situation ? Pour chacun d'eux : 
-Nommez-le 
-Indiquez sur quelle machine (ou lien) vous l'utilisez, et avec quels paramètres 
-Donnez un screenshot de l'output obtenu 
-Indiquez ce que vous déduisez de cet output
-Liste des outils : Wireshark, ping, traceroute, ip a, dig/nslookup, netstat, affichage de fichiers systèmes, affichage de logs, nmap, ... 
+Pour trouver plus précisément ou se trouve le problème je décide de faire 2 choses. Le premier est un dig vers www.woodytoys.lab en spécifiant de passer par le résolveur avec son adresse ip (192.168.0.2). Puis une décide de faire la même chose mais cette fois ci en passant directement par le le SOA avec la commande 'dig @192.168.0.3 www.woodytoys.lab'.
+
+![dig sur le résolveur problème](https://github.com/user-attachments/assets/20062d44-d02d-43c3-aca7-48055253a2b3)
+
+![dig sur le SOA et tout est ok](https://github.com/user-attachments/assets/d6047143-afac-440d-af82-5738bfe8b1c9)
+
+Suite à ça je remarque que le SOA me renvoie une bonne réponse contrairement au résolveur. Je décide donc de lancer une trace WireShark du switch vers le résolveur en faisant un ping depuis la direction vers www.woodytoys.lab
+
+![trace wireshark sur le résolveur](https://github.com/user-attachments/assets/47fc0025-b69b-4a66-927f-39a39b3a0f2e)
+
+Les paquets 3 et 4 identifient la demande du client d'obtenir une adresse IPv4 ou IPv6 correspondant à la machine www.woodytoys.lab. La première réaction du résolveur est de s'adresser aux root servers pour obtenir un serveur de noms autoritaire pour la zone lab. . Cette réaction diffère de nos attentes, car le résolveur aurait dû adresser sa première requête à la machine soa en 192.168.0.3.
+
+Je décide donc d'aller voir la config named.conf dans le résolveur,  je constate directement qu'il ne prends pas en charge les zones internes de woodytoys.lab et par la même occasion la zone avec ip inverse pour DNS inverse.
+
+![cat du résolveur](https://github.com/user-attachments/assets/ce85b823-5a62-48db-af82-3c8c3de18908)
+
+
 
 ## Description du problème : 
 
-Où se trouve l'erreur?   
-Quel est le lien entre les symptômes et cette erreur? 
+Lorsqu'on demande une requête vers le serveur interne woodytoys, le résolveur ne connait aucun serveur avec ce nom et donc ne sait pas qui contacter puisqu'on ne lui a jamais configurer. Il faut donc le rediriger vers le SOA (qui fonctionne bien) lorsqu'on souhaite communiquer avec le serveur www.woodytoys.lab. 
 
 ## Proposition de solution : 
 
-Que faire pour régler le problème? 
-Comment valider que le problème est effectivement résolu? Donnez les commandes à utiliser et prouver que le bug est résolu en montrant l'output obtenu.
+Il suffit de rajouter la zone de woodytoys vers le SOA (192.168.0.3) et par la même occasion configurer le DNS inverse dans le fichier named.conf du résolveur. 
+
+![solution au problème](https://github.com/user-attachments/assets/b142944d-f1ae-4583-a20c-5a3ba145869e)
+
+Suite à ça ne pas oublié de relancer le processus named.conf ou de relancer le réseau. 
+
+Lorsqu'on essaye de ping vers www.woodytoys.lab tout fonctionne bien et notre réseau est bien configuré
+
+![Le ping fonctionne](https://github.com/user-attachments/assets/83db4b1e-9751-4014-9da4-a6c861f12213)
+
+
+

@@ -71,8 +71,25 @@ Après ces modifications, j'ai vérifié la connexion avec les serveurs web depu
 
 ## Identification du problème : 
 
+![screen-1](https://github.com/user-attachments/assets/e31a359d-27ae-4c8b-9675-3e0b3d9fbc0d)
+
+![screen-2](https://github.com/user-attachments/assets/600dc9dc-e8b0-4c85-9e8f-503316021eec)
+
+![screen-3](https://github.com/user-attachments/assets/2aa435ea-950d-4f3d-95cc-fc66c6338bc6)
+
+
 ## Collecte des symptomes : 
+
+
+![netstat](https://github.com/user-attachments/assets/3d85d4f2-51ff-416c-8270-0e8b64db0527)
+
+![cat_www_woodytoys_conf](https://github.com/user-attachments/assets/b5dc6615-aed1-4b1b-b120-1ed58d588e6d)
+
+![ls_index](https://github.com/user-attachments/assets/36b748f7-c76c-4ece-8031-dedd9dac0959)
+
 
 ## Description du problème : 
 
 ## Proposition de solution : 
+
+![screen-final](https://github.com/user-attachments/assets/3328aa15-e389-4929-a71a-bfc0bd10016e)

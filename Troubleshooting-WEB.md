@@ -4,14 +4,15 @@
 
 ## Identification du problème : 
 
-J'ai commencé par allumer le réseau et à démarré tout les serveurs DHCP, DNS et SOA et avoir donné une ip avec mon client avec la commande dhclient.
-Je décide de vérifier la connexion entre le client et les serveurs web blog.wootytoys.lab et www.woodytoys.lab avec les 2 commandes links http://blog.woodytoys.lab et links http://www.woodytoys.lab et je me rend compte que les 2 serveurs ramènent à  la même page. Ce qui n'est pas normal.
+J'ai commencé par allumer le réseau et démarrer tous les serveurs DHCP, DNS et SOA, puis attribuer une adresse IP au client à l'aide de la commande dhclient.
+
+Ensuite, j'ai vérifié la connexion entre le client et les serveurs web blog.woodytoys.lab et www.woodytoys.lab avec les commandes links http://blog.woodytoys.lab et links http://www.woodytoys.lab. Je me suis rendu compte que les deux serveurs redirigeaient vers la même page, ce qui n'est pas normal.
 
 ![issue links blog](https://github.com/user-attachments/assets/ee98d796-0ed2-4ffc-ae8a-4fb08bc8310a)
 
 ![issue links www](https://github.com/user-attachments/assets/92d06a57-c7ba-4ff2-9fff-c15c9dff968d)
 
-Je décide pour finir avec le client de vérifié si le SOA a bien été configuré pour ramener les connexions de blog.woodytoys.lab vers le serveur woodytoys.lab avec son ip 192.168.0.4. Avec la commande dig blog.woodytoys.lab, je remarque que la connexion nous ramène bien une réponse avec un passage par woodytoys.lab et son ip 192.168.0.4. Le SOA est donc bien configuré.
+Pour finir, j'ai vérifié si le SOA était bien configuré pour rediriger les connexions de blog.woodytoys.lab vers le serveur woodytoys.lab avec l'adresse IP 192.168.0.4. En utilisant la commande dig blog.woodytoys.lab, j'ai constaté que la connexion répondait correctement avec un passage par woodytoys.lab et son IP 192.168.0.4. Le SOA est donc bien configuré.
 
 ![dig blog](https://github.com/user-attachments/assets/e1b5b803-92ce-4788-83f1-322ebcc4f610)
 
@@ -20,21 +21,21 @@ Je décide pour finir avec le client de vérifié si le SOA a bien été configu
 
 ## Collecte des symptômes : 
 
-En sachant que mon client a une ip valide et que le dig vers blog.woodytoys.lab m'a ramené une bonne réponse je peux en conclure que le DHCP, DNS et SOA sont bien configuré. Je décide donc de me tourné vers le serveur WWW. 
+Étant donné que mon client dispose d'une IP valide et que la commande dig vers blog.woodytoys.lab donne une réponse correcte, je peux en conclure que les serveurs DHCP, DNS et SOA sont bien configurés. Je décide donc d'analyser le serveur [WWW](http://www/).
 
-Je décide d'abord de vérifié si les protocole Apache2 sont bien lancé avec la commande ps -A. Ils sont bien lancé mais leurs nombres me semblent anormales. 
+J'ai d'abord vérifié si les processus Apache2 étaient bien lancés à l'aide de la commande ps -A. Ils le sont, mais leur nombre semble anormal.
 
 ![issue ps -A](https://github.com/user-attachments/assets/1b1b4fd5-7982-43fb-ae7c-25707bae187f)
 
-Pour trouver plus précisément ou se trouve le problème je décide de faire un netstat -lntp. Et je remarque que les serveurs écoutent sur 2 ports. Les serveurs apache2 sont destiné à écouter sur 2 ports mais une mauvaise configuration des écoutes de ports pourrait être le problème.  
+Pour localiser précisément le problème, j'ai utilisé la commande netstat -lntp et remarqué que les serveurs écoutaient sur deux ports. Bien qu'Apache2 soit conçu pour écouter sur deux ports, une mauvaise configuration des ports pourrait être à l'origine du problème.  
 
 ![netstat ](https://github.com/user-attachments/assets/ca20a464-9129-4888-872b-7ef9a0c106ef)
 
-Pour en avoir le coeur net je décide de vérifié sur quels ports écoutent les sites web avec la commande apache2ctl -S et je me rends compte que en effet le Virtual host de blog écoute sur le port 8000 alors que je Virtual Host de www.woodytoys.lab écoute sur le port 80. 
+Pour en avoir le cœur net, j'ai utilisé la commande apache2ctl -S et découvert que le Virtual Host de blog écoutait sur le port 8000, tandis que celui de www.woodytoys.lab écoutait sur le port 80.
 
 ![apache2ctl -S](https://github.com/user-attachments/assets/f4a40dbb-965e-4dc3-8ba5-2a6f35eac15e)
 
-Suite à ça je vais vérifié les configurations des Virtuals Host qui se trouve dans le serveur WWW au chemin etc/apache2/site-available/. Un cat sur les fichiers de configuration de blog et de www me confirme que les ports d'écoute des Virtuals Host n'ont pas été configuré. 
+J'ai ensuite vérifié les configurations des Virtual Hosts, situées dans le répertoire /etc/apache2/sites-available/. Un cat des fichiers de configuration de blog et www confirme que les ports d'écoute des Virtual Hosts ne sont pas configurés correctement.
 
 
 ![cat woody](https://github.com/user-attachments/assets/81bfa101-017d-40d6-83ef-1bf509cd4e78)
@@ -44,19 +45,22 @@ Suite à ça je vais vérifié les configurations des Virtuals Host qui se trouv
 
 ## Description du problème : 
 
-Etant donné que apache à correctement configuré, justifé par le netstat, car il écoute sur les ports 80 et 8000. Cependant les VirutalHost de blog et de www n'écoutent chaqu'un que sur 1 port. Le port 8000 pour le blog et le port 80 pour le www. 
-Lorsqu'on essaye de contacter le site web http://blog.woodytoys.lab:80 (le port d'écoute de base), il ne reconnait pas de blog sur le port d'écoute 80 et donc il nous renvoie le site web de www.woodytoys.lab. C'est la même chose si on essaye de contacter www.woodytoys.lab en spécifiant le port 8000, il nous renvoie le blog.
+Apache est correctement configuré pour écouter sur les ports 80 et 8000, comme le confirme la commande netstat. Cependant, les Virtual Hosts de blog et de www n'écoutent chacun que sur un seul port : le port 8000 pour le blog et le port 80 pour www.
+
+Ainsi, lorsqu'on essaie d'accéder au site web http://blog.woodytoys.lab (port 80 par défaut), il ne trouve pas de blog sur ce port et renvoie le site web de www.woodytoys.lab. De la même manière, si on accède à www.woodytoys.lab via le port 8000, il renvoie le blog.
 
 
 ## Proposition de solution : 
 
-Pour résoudre le problème, il suffit de modifié le port d'écoute des 2 VirtualsHost, en mettant les mettant commme ça : VirtualHost *:80 *:8000. Comme dit plus tôt les serveurs apache ont été pensé pour écouter sur 2 serveurs ce qui nous permet de ne pas supprimé un port d'écoute et de garder les 2 fonctionnelles. 
+Pour résoudre le problème, il suffit de modifier les ports d'écoute des deux Virtual Hosts afin qu'ils écoutent sur les ports 80 et 8000. La configuration des Virtual Hosts peut être mise à jour comme suit : <VirtualHost *:80 *:8000>
+
+Cette configuration permet à Apache d'écouter sur deux ports sans en désactiver un, tout en assurant le fonctionnement des deux sites web.
 
 ![cat verif blog](https://github.com/user-attachments/assets/ff403aeb-9aad-4e98-9e35-883303140c91)
 
 ![cat verif www](https://github.com/user-attachments/assets/14646e00-63d5-4c58-bbf8-e79993e7a225)
 
-Après toutes ses modifications lorsque je retourne sur le client directeur et que je décide de vérifier la connexion avec les serveurs web en utilisant la commande links http://blog.woodytoys.lab et links http://www.woodytoys.lab, tout fonctionne parfaitement et j'arrive bien sur le site web blog avec la commande blog et sur le site web avec la commande web. 
+Après ces modifications, j'ai vérifié la connexion avec les serveurs web depuis le client à l'aide des commandes links http://blog.woodytoys.lab et links http://www.woodytoys.lab. Tout fonctionne parfaitement : la commande links http://blog.woodytoys.lab redirige vers le site blog, et links http://www.woodytoys.lab redirige vers le site www.
 
 ![links www](https://github.com/user-attachments/assets/094328fd-d9aa-4585-98e8-43ee9a080b1f)
 

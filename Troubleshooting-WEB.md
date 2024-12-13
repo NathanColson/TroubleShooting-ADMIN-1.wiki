@@ -94,12 +94,12 @@ Je commence par un netstat -ptln et ps -A afin d'observer si on écoute bien sur
 ![ps_A](https://github.com/user-attachments/assets/d6d354e4-2542-4392-834f-bee23bb5a773)
 
 Le processus apache est bien lancé et on voit aussi qu'on écoute bien sur le port 80.
-Vu que le problème vient uniquement de www.woodytoys.lab, je vais aller voir si mes fichiers conf existe et je vais aller voir si le fichier conf du www est bien configuré;
+Vu que le problème vient uniquement de www.woodytoys.lab, je vais aller voir si mes fichiers conf existe et je vais aussi aller voir si le fichier conf du www est bien configuré.
 
 ![cat_www_woodytoys_conf](https://github.com/user-attachments/assets/b5dc6615-aed1-4b1b-b120-1ed58d588e6d)
 
 J'analyse le fichier conf et je note que le VirtualHost écoute bien sur le port 80, le ServeurName est bon.
-Je remarque que dans ma DocumentRoot on point home.html.
+Je remarque que dans ma DocumentRoot on pointe home.html.
 Ducoup je vais vérifier si ma DocumentRoot /var/www/html/www/home.html est bonne.
 
 ![ls_index](https://github.com/user-attachments/assets/36b748f7-c76c-4ece-8031-dedd9dac0959)

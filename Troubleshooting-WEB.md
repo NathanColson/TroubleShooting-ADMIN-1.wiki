@@ -27,6 +27,11 @@ J'ai d'abord vérifié si les processus Apache2 étaient bien lancés à l'aide 
 
 ![issue ps -A](https://github.com/user-attachments/assets/1b1b4fd5-7982-43fb-ae7c-25707bae187f)
 
+De plus je lance une trace WireShark pour savoir ou par ma requete lorsque je links vers blog.woodytoys.lab. Ici mon fichier woodytoys.lab dans mon SOA est bien configuré car ma requete part bien vers l'ip du serveur WWW, 192.168.0.4
+
+![trace wireshark](https://github.com/user-attachments/assets/40eadc1d-a248-43ae-ba53-ce917681cf15)
+
+
 Pour localiser précisément le problème, j'ai utilisé la commande netstat -lntp et remarqué que les serveurs écoutaient sur deux ports. Bien qu'Apache2 soit conçu pour écouter sur deux ports, une mauvaise configuration des ports pourrait être à l'origine du problème.  
 
 ![netstat ](https://github.com/user-attachments/assets/ca20a464-9129-4888-872b-7ef9a0c106ef)

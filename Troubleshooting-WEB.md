@@ -71,25 +71,48 @@ Après ces modifications, j'ai vérifié la connexion avec les serveurs web depu
 
 ## Identification du problème : 
 
+J'ai commencé par allumer le réseau et démarrer tous les serveurs DHCP, DNS et SOA, puis attribuer une adresse IP au client à l'aide de la commande dhclient.
+
+Ensuite, j'ai vérifié la connexion entre le client et les serveurs web blog.woodytoys.lab et [www.woodytoys.lab](http://www.woodytoys.lab/) avec les commandes links http://blog.woodytoys.lab/ et links http://www.woodytoys.lab/. Je me suis rendu compte que j'avais une erreur 404 pour la page du www (indique que la ressource n'a pas été trouvé) et pour la page du blog tout fonctionne bien.
+
 ![screen-1](https://github.com/user-attachments/assets/e31a359d-27ae-4c8b-9675-3e0b3d9fbc0d)
 
 ![screen-2](https://github.com/user-attachments/assets/600dc9dc-e8b0-4c85-9e8f-503316021eec)
+
+Par contre j'arrive à accéder à la page du www quand je fais un links http://blog.woodytoys.lab/index.html
 
 ![screen-3](https://github.com/user-attachments/assets/2aa435ea-950d-4f3d-95cc-fc66c6338bc6)
 
 
 ## Collecte des symptomes : 
 
+Etant donné que le problème vient du résultat renvoyé par le server, je vais analyser le comportement du serveur www.
+Je commence par un netstat -ptln et ps -A afin d'observer si on écoute bien sur le port 80 et que le processus apache est bien lancé.
 
 ![netstat](https://github.com/user-attachments/assets/3d85d4f2-51ff-416c-8270-0e8b64db0527)
 
+![ps_A](https://github.com/user-attachments/assets/d6d354e4-2542-4392-834f-bee23bb5a773)
+
+Le processus apache est bien lancé et on voit aussi qu'on écoute bien sur le port 80.
+Vu que le problème vient uniquement de www.woodytoys.lab, je vais aller voir si mes fichiers conf existe et je vais aller voir si le fichier conf du www est bien configuré;
+
 ![cat_www_woodytoys_conf](https://github.com/user-attachments/assets/b5dc6615-aed1-4b1b-b120-1ed58d588e6d)
+
+J'analyse le fichier conf et je note que le VirtualHost écoute bien sur le port 80, le ServeurName est bon.
+Je remarque que dans ma DocumentRoot on point home.html.
+Ducoup je vais vérifier si ma DocumentRoot /var/www/html/www/home.html est bonne.
 
 ![ls_index](https://github.com/user-attachments/assets/36b748f7-c76c-4ece-8031-dedd9dac0959)
 
+Je remarque que le seul fichier html disponible ne s'appelle pas home.html mais index.html .
 
 ## Description du problème : 
 
+l'erreur 404 se trouve dans la configuration de l'hôte virtuel www.woodytoys.lab . Dans ce fichier conf on pointe un fichier html qui n'existe pas.
+En effet on peut observer dans le dernier screen que le seul fichier html s'apelle index.html et non home.html . C'est donc pour ça que le serveur ne peut pas accéder à la ressource. 
+
 ## Proposition de solution : 
+
+Afin de resoudre le problème, on doit juste changer le home.html dans le fichier conf par index.html. Après avoir fait cette correction et après avoir relancer le processus apache (apache2ctl restart), on peut observer en faisant links http://www.woodytoys.lab que tout fonctionne bien.
 
 ![screen-final](https://github.com/user-attachments/assets/3328aa15-e389-4929-a71a-bfc0bd10016e)

@@ -89,10 +89,18 @@ Par contre j'arrive à accéder à la page du www quand je fais un links http://
 ![screen-3](https://github.com/user-attachments/assets/2aa435ea-950d-4f3d-95cc-fc66c6338bc6)
 
 
-## Collecte des symptomes : 
+## Collecte des symptômes :
+ 
+Je commence par faire une analyse wireshark afin de voir si le problème vient bien du coté serveur (confirmation de l'erreur 404 du links).
+Je lance wireshark et je fais un links http://woodytoys.lab. Je remarque que la connexion tcp est valide (SYN, SYN-ACK, ACK).
+Il y a bien l'envoie de la requête GET afin d'obtenir la page racine du serveur. Mais il n'arrive pas à trouver la ressource (erreur 404).
+Ducoup le problème vient surement soit d'une mauvaise configuration de l'apache, d'un chemin invalide ou encore du fichier de la page racine manquante.
+
+![Capture d’écran 2024-12-16 022627](https://github.com/user-attachments/assets/7bc8bde6-487f-4cf9-927f-17f668dd561c)
+
 
 Etant donné que le problème vient du résultat renvoyé par le server, je vais analyser le comportement du serveur www.
-Je commence par un netstat -ptln et ps -A afin d'observer si on écoute bien sur le port 80 et que le processus apache est bien lancé.
+Je fais un netstat -ptln et ps -A afin d'observer si on écoute bien sur le port 80 et que le processus apache est bien lancé.
 
 ![netstat](https://github.com/user-attachments/assets/3d85d4f2-51ff-416c-8270-0e8b64db0527)
 

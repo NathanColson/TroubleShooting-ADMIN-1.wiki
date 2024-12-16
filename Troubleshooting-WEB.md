@@ -27,7 +27,49 @@ J'ai d'abord vérifié si les processus Apache2 étaient bien lancés à l'aide 
 
 ![issue ps -A](https://github.com/user-attachments/assets/1b1b4fd5-7982-43fb-ae7c-25707bae187f)
 
-De plus je lance une trace WireShark pour savoir ou par ma requete lorsque je links vers blog.woodytoys.lab. Ici mon fichier woodytoys.lab dans mon SOA est bien configuré car ma requete part bien vers l'ip du serveur WWW, 192.168.0.4
+### Analyse avec Wireshark :
+
+
+Afin de vérifier le chemin emprunté par ma requête HTTP lorsque je tente d'accéder à blog.woodytoys.lab, j'ai capturé les paquets réseau avec Wireshark.
+
+### Validation de la configuration DNS et SOA :
+
+Le fichier woodytoys.lab dans le serveur SOA est correctement configuré puisque la résolution DNS fonctionne : 
+
+- la requête HTTP est dirigée vers l'IP du serveur web 192.168.0.4.
+
+### Analyse des échanges réseau :
+
+Résolution ARP : Les paquets ARP montrent que l'adresse MAC associée à 192.168.0.10 est résolue correctement. 
+Cela confirme que la communication au niveau de la couche 2 fonctionne bien entre le client et le serveur web.
+
+**Exemple** : Paquet ARP Who has 192.168.0.10? Tell 192.168.0.4 suivi de la réponse correcte.
+
+### Établissement de la connexion TCP :
+
+L'initiation de la connexion TCP entre le client (192.168.0.10) et le serveur (192.168.0.4) suit la séquence classique :
+
+**SYN → SYN-ACK → ACK**, visible dans les paquets **8 à 11.**
+
+Cela prouve que la couche transport (TCP) est opérationnelle.
+
+### Requête HTTP et réponse :
+
+Le client envoie une requête GET pour accéder à la page d'accueil via HTTP :
+
+- Paquet 10 : GET / HTTP/1.1 vers le port 80 du serveur.
+
+Le serveur répond avec un statut 200 OK, ce qui indique que le contenu de la page a été envoyé avec succès :
+
+- Paquet 12 : Réponse HTTP HTTP/1.1 200 OK.
+
+### Fermeture de la connexion TCP :
+
+Les paquets de fermeture TCP (FIN, ACK) montrent que la session est terminée proprement sans erreurs.
+
+### Observation des temps de réponse :
+
+Le délai entre l'envoi de la requête HTTP et la réception de la réponse est normal. 
 
 ![trace wireshark](https://github.com/user-attachments/assets/40eadc1d-a248-43ae-ba53-ce917681cf15)
 

@@ -53,7 +53,7 @@ Les connexions TCP sont terminées proprement avec des messages FIN-ACK. Cela mo
 
 ![links blog marche pas](https://github.com/user-attachments/assets/39d7e7d6-6afb-4674-8500-3ef8e2f56b48)
 
-**Ensuite ** j'ai décidé de relancer une trace du serveur web en lançant la commande `links http://www.woodytoys.lab` pour plus d'information 
+**Ensuite** j'ai décidé de relancer une trace du serveur web en lançant la commande `links http://www.woodytoys.lab` pour plus d'information 
 
 ### **ICMPv6 :**
 

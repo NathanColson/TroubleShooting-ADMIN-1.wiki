@@ -27,51 +27,59 @@ J'ai d'abord vérifié si les processus Apache2 étaient bien lancés à l'aide 
 
 ![issue ps -A](https://github.com/user-attachments/assets/1b1b4fd5-7982-43fb-ae7c-25707bae187f)
 
-### Analyse avec Wireshark :
+## Analyse avec Wireshark :
+J'ai commencé par une trace du client au switch avec un links vers blog.woodytoys.lab et voici ce qu'il en est ressorti : 
 
+### **ARP et ICMPv6 :**
 
-Afin de vérifier le chemin emprunté par ma requête HTTP lorsque je tente d'accéder à blog.woodytoys.lab, j'ai capturé les paquets réseau avec Wireshark.
+On observe plusieurs requêtes ARP pour résoudre des adresses IP (par exemple, qui est 192.168.0.x) ainsi que des sollicitations ICMPv6. 
 
-### Validation de la configuration DNS et SOA :
+Ces messages sont normaux, mais ils indiquent une communication initiale pour établir des connexions.
 
-Le fichier woodytoys.lab dans le serveur SOA est correctement configuré puisque la résolution DNS fonctionne : 
+### **DNS :**
 
-- la requête HTTP est dirigée vers l'IP du serveur web 192.168.0.4.
+Il y a une résolution DNS pour le domaine blog.woodytoys.lab, qui retourne une adresse IP correctement (CNAME et A records visibles).
+Cela signifie que le DNS semble fonctionner normalement.
 
-### Analyse des échanges réseau :
+### **TCP et HTTP :**
 
-Résolution ARP : Les paquets ARP montrent que l'adresse MAC associée à 192.168.0.10 est résolue correctement. 
-Cela confirme que la communication au niveau de la couche 2 fonctionne bien entre le client et le serveur web.
+Une connexion TCP vers le port 80 est établie avec un handshake complet (SYN, SYN-ACK, ACK).
 
-**Exemple** : Paquet ARP Who has 192.168.0.10? Tell 192.168.0.4 suivi de la réponse correcte.
+Une requête HTTP GET / (HTTP 1.1) est envoyée au serveur web, et celui-ci répond avec un code 200 OK. La réponse contient également un contenu (probablement la page demandée). 
 
-### Établissement de la connexion TCP :
+Aucun problème ici.
 
-L'initiation de la connexion TCP entre le client (192.168.0.10) et le serveur (192.168.0.4) suit la séquence classique :
+### **Déconnexion :**
 
-**SYN → SYN-ACK → ACK**, visible dans les paquets **8 à 11.**
+Les connexions TCP sont terminées proprement avec des messages FIN-ACK. Cela montre que la session est gérée correctement.
 
-Cela prouve que la couche transport (TCP) est opérationnelle.
+![links blog marche pas](https://github.com/user-attachments/assets/39d7e7d6-6afb-4674-8500-3ef8e2f56b48)
 
-### Requête HTTP et réponse :
+**Ensuite **j'ai décidé de relancer une trace du serveur web en lançant la commande links http://www.woodytoys.lab pour plus d'information 
 
-Le client envoie une requête GET pour accéder à la page d'accueil via HTTP :
+### **ICMPv6 :**
 
-- Paquet 10 : GET / HTTP/1.1 vers le port 80 du serveur.
+On observe une requête ICMPv6 pour l'adresse de destination ff02::2. 
 
-Le serveur répond avec un statut 200 OK, ce qui indique que le contenu de la page a été envoyé avec succès :
+Cela correspond à des sollicitations router pour IPv6. Ce n'est pas problématique.
 
-- Paquet 12 : Réponse HTTP HTTP/1.1 200 OK.
+### **TCP et HTTP :**
 
-### Fermeture de la connexion TCP :
+Une connexion similaire est établie vers le port 80, et le serveur web répond avec un code HTTP 200 OK. Cela indique que le contenu demandé via HTTP est disponible.
 
-Les paquets de fermeture TCP (FIN, ACK) montrent que la session est terminée proprement sans erreurs.
+Le contenu des messages TCP (séries d'ACK) est transmis correctement.
 
-### Observation des temps de réponse :
+### **Déconnexion TCP :**
 
-Le délai entre l'envoi de la requête HTTP et la réception de la réponse est normal. 
+Les connexions TCP sont également fermées proprement.
 
-![trace wireshark](https://github.com/user-attachments/assets/40eadc1d-a248-43ae-ba53-ce917681cf15)
+## Conclusion et diagnostic :
+
+Côté réseau : Les échanges DNS, ARP, et ICMP montrent que la résolution des adresses et la communication de base fonctionnent correctement. Les connexions TCP et les réponses HTTP sont également valides.
+
+Côté serveur web : Les requêtes HTTP GET aboutissent avec un code 200, ce qui indique que le serveur répond bien aux requêtes. Il n'y a pas d'erreur visible au niveau des échanges réseau.
+ 
+![links www](https://github.com/user-attachments/assets/56db2098-71ca-4927-bccd-cc4e389cbde2)
 
 
 Pour localiser précisément le problème, j'ai utilisé la commande netstat -lntp et remarqué que les serveurs écoutaient sur deux ports. Bien qu'Apache2 soit conçu pour écouter sur deux ports, une mauvaise configuration des ports pourrait être à l'origine du problème.  

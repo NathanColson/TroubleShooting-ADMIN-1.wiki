@@ -140,6 +140,7 @@ Ducoup le problème vient surement soit d'une mauvaise configuration de l'apache
 
 ![Capture d’écran 2024-12-16 022627](https://github.com/user-attachments/assets/7bc8bde6-487f-4cf9-927f-17f668dd561c)
 
+![wireshark ](https://github.com/user-attachments/assets/8c3c474e-f588-4172-bca7-2e11204f6158)
 
 Etant donné que le problème vient du résultat renvoyé par le server, je vais analyser le comportement du serveur www.
 Je fais un netstat -ptln et ps -A afin d'observer si on écoute bien sur le port 80 et que le processus apache est bien lancé.

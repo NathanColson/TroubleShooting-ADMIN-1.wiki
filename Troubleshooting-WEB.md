@@ -17,8 +17,6 @@ Pour finir, j'ai vérifié si le SOA était bien configuré pour rediriger les c
 ![dig blog](https://github.com/user-attachments/assets/e1b5b803-92ce-4788-83f1-322ebcc4f610)
 
 
-
-
 ## Collecte des symptômes : 
 
 Étant donné que mon client dispose d'une IP valide et que la commande dig vers blog.woodytoys.lab donne une réponse correcte, je peux en conclure que les serveurs DHCP, DNS et SOA sont bien configurés. Je décide donc d'analyser le serveur [WWW](http://www/).
@@ -55,7 +53,7 @@ Les connexions TCP sont terminées proprement avec des messages FIN-ACK. Cela mo
 
 ![links blog marche pas](https://github.com/user-attachments/assets/39d7e7d6-6afb-4674-8500-3ef8e2f56b48)
 
-**Ensuite **j'ai décidé de relancer une trace du serveur web en lançant la commande links http://www.woodytoys.lab pour plus d'information 
+**Ensuite ** j'ai décidé de relancer une trace du serveur web en lançant la commande `links http://www.woodytoys.lab` pour plus d'information 
 
 ### **ICMPv6 :**
 

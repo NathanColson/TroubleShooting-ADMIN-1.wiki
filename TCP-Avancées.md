@@ -14,6 +14,14 @@ TCP numérote chaque octet transmis pour garantir un suivi précis des données.
 
 Le destinataire envoie un accusé de réception (ACK) pour indiquer que les données ont été correctement reçues. L’ACK contient le numéro du prochain octet attendu, permettant à l’émetteur de vérifier l’intégrité des transmissions.
 
+##### Illustration : Transmission avec les flags et les numéros de séquence
+- **SYN** : Initiation de la connexion avec un premier numéro de séquence.
+- **ACK** : Confirmation de réception et synchronisation des numéros de séquence.
+- **Payload** : Transmission des données avec incrémentation des numéros de séquence en fonction de la taille des données.
+- **FIN** : Signal de fin de transmission.
+
+Ces différents flags sont visibles dans Wireshark et permettent de suivre le flux d'une session TCP, avec des numéros de séquence adaptés au fur et à mesure des échanges.
+
 #### 2. Gestion des pertes de segments
 Lorsque des segments se perdent dans le réseau, TCP intervient avec des algorithmes adaptés :
 - **Algorithme Go-Back-N** : L’émetteur retransmet tous les segments non acquittés après une perte, garantissant ainsi la réception d’un ensemble complet de données.
@@ -47,6 +55,11 @@ Le "Three-Way Handshake" est l’étape initiale pour établir une connexion TCP
 - Un segment SYN pour initier la connexion.
 - Un segment SYN-ACK confirmant la demande.
 - Un segment ACK finalisant l’établissement de la connexion.
+
+##### Exemple de capture :
+- **Premier échange** : SYN avec le numéro de séquence initial (ex. 1000).
+- **Deuxième échange** : SYN-ACK avec le numéro de séquence (ex. 2000) et ACK (ex. 1001).
+- **Troisième échange** : ACK final confirmant les deux directions (ex. 2001).
 
 #### 2. Transmission de données et pertes
 Dans Wireshark, les pertes de segments peuvent être observées via des retransmissions. Les SACKs (Selective Acknowledgments) apparaissent dans les options TCP, signalant les segments reçus hors séquence.

@@ -69,29 +69,6 @@ Le contrôle de la retransmission repose également sur des temporisations adapt
 
 ---
 
-### Illustration avec Wireshark (TRANSP-3)
-
-#### 1. Établissement de la connexion : Three-Way Handshake
-Le "Three-Way Handshake" est l’étape initiale pour établir une connexion TCP fiable. Une capture Wireshark montre trois échanges consécutifs :
-- Un segment SYN pour initier la connexion.
-- Un segment SYN-ACK confirmant la demande.
-- Un segment ACK finalisant l’établissement de la connexion.
-
-##### Exemple de capture :
-- **Premier échange** : SYN avec le numéro de séquence initial (ex. 1000).
-- **Deuxième échange** : SYN-ACK avec le numéro de séquence (ex. 2000) et ACK (ex. 1001).
-- **Troisième échange** : ACK final confirmant les deux directions (ex. 2001).
-
-#### 2. Transmission de données et pertes
-Dans Wireshark, les pertes de segments peuvent être observées via des retransmissions. Les SACKs (Selective Acknowledgments) apparaissent dans les options TCP, signalant les segments reçus hors séquence.
-
-#### 3. Fermeture de connexion
-Deux scénarios de fermeture sont visibles :
-- **Fermeture gracieuse** : Les segments FIN et ACK sont échangés pour mettre fin à la connexion de manière ordonnée.
-- **Fermeture abrupte** : Un segment RST signale une interruption brutale, souvent due à une erreur ou un arrêt imprévu.
-
----
-
 ### Conclusion
 TCP reste l’un des protocoles les plus robustes et adaptés pour les communications réseau modernes. Ses mécanismes de fiabilité assurent une transmission précise des données, tandis que le contrôle de congestion optimise les performances, même dans des conditions réseau variables. Bien que ces fonctionnalités puissent introduire des délais, elles garantissent une expérience de transmission fiable pour les applications critiques.
 
@@ -99,7 +76,6 @@ TCP reste l’un des protocoles les plus robustes et adaptés pour les communica
 
 ### Bibliographie
 1. RFC 793 - Transmission Control Protocol (1981)  
-2. Kurose, J. F., & Ross, K. W. (2017). *Computer Networking: A Top-Down Approach* (7th ed.). Pearson.  
-3. Captures Wireshark réalisées localement pour l’illustration des mécanismes.  
-4. Notes de cours d'administration réseau, 2024.
+2. Kurose, J. F., & Ross, K. W. (2017). *Computer Networking: A Top-Down Approach* (7th ed.). Pearson.    
+3. Notes de cours d'administration réseau, 2024.
 

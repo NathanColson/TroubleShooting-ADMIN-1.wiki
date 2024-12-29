@@ -14,7 +14,9 @@ TCP numérote chaque octet transmis pour garantir un suivi précis des données.
 
 Le destinataire envoie un accusé de réception (ACK) pour indiquer que les données ont été correctement reçues. L’ACK contient le numéro du prochain octet attendu, permettant à l’émetteur de vérifier l’intégrité des transmissions.
 
-##### Illustration : Transmission avec les flags et les numéros de séquence
+![Capture d’écran 2024-12-29 131652](https://github.com/user-attachments/assets/a6e50743-72b3-4700-84e0-b2bb46514b41)
+
+
 - **SYN** : Initiation de la connexion avec un premier numéro de séquence.
 - **ACK** : Confirmation de réception et synchronisation des numéros de séquence.
 - **Payload** : Transmission des données avec incrémentation des numéros de séquence en fonction de la taille des données.
@@ -25,10 +27,22 @@ Ces différents flags sont visibles dans Wireshark et permettent de suivre le fl
 #### 2. Gestion des pertes de segments
 Lorsque des segments se perdent dans le réseau, TCP intervient avec des algorithmes adaptés :
 - **Algorithme Go-Back-N** : L’émetteur retransmet tous les segments non acquittés après une perte, garantissant ainsi la réception d’un ensemble complet de données.
+
+![Capture d’écran 2024-12-29 131935](https://github.com/user-attachments/assets/9cf63bf3-df5e-46a6-af20-7d454cd79e7c)
+
+
 - **Algorithme Selective Repeat** : Le destinataire stocke les segments reçus hors séquence dans un tampon, permettant de ne retransmettre que les segments perdus grâce aux accusés sélectifs (SACK).
+
+
+![Capture d’écran 2024-12-29 132002](https://github.com/user-attachments/assets/f3f25af5-1710-4752-afa8-577139b02313)
+
 
 #### 3. Optimisation de la retransmission
 TCP intègre des optimisations telles que le "Fast Retransmit", qui déclenche une retransmission rapide lorsqu’au moins trois accusés de réception dupliqués sont reçus. Cela évite d’attendre l’expiration du timer pour retransmettre un segment manquant.
+
+
+![Capture d’écran 2024-12-29 132222](https://github.com/user-attachments/assets/76a9a0c6-7594-4156-8a0a-019d329e1cae)
+
 
 ---
 
@@ -40,11 +54,18 @@ La fenêtre glissante est un mécanisme clé permettant de contrôler le flux de
 #### 2. Contrôle de la congestion
 TCP dispose de plusieurs algorithmes pour prévenir et résoudre les problèmes de congestion :
 - **Slow Start** : Lors de l’initialisation, la taille de la fenêtre de congestion augmente de manière exponentielle pour évaluer la capacité du réseau.
+
+![Capture d’écran 2024-12-29 132445](https://github.com/user-attachments/assets/031372ef-abfd-4a14-a5e0-00b85b3ff5c7)
+
+
 - **Congestion Avoidance** : Une fois un seuil critique atteint, l’augmentation devient linéaire pour réduire les risques de congestion.
 - **Fast Recovery** : En cas de perte de segments détectée (via des ACKs dupliqués), TCP ajuste immédiatement la fenêtre pour rétablir un débit stable sans interrompre totalement la transmission.
 
 #### 3. Timeout et retransmission
 Le contrôle de la retransmission repose également sur des temporisations adaptatives. Si un ACK n’est pas reçu dans le délai imparti, l’émetteur retransmet les segments concernés. Ce délai est calculé en fonction des conditions réseau précédentes, évitant ainsi des retransmissions inutiles et préservant les ressources du réseau.
+
+![Capture d’écran 2024-12-29 132555](https://github.com/user-attachments/assets/e0e2dbe4-f43e-4927-9f7c-7b908b106f74)
+
 
 ---
 

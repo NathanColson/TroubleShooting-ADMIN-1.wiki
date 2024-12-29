@@ -49,16 +49,24 @@ TCP intègre des optimisations telles que le "Fast Retransmit", qui déclenche u
 ### TRANSP-2 : Les Mécanismes de Contrôle de Congestion
 
 #### 1. Fenêtre glissante (Sliding Window)
+
 La fenêtre glissante est un mécanisme clé permettant de contrôler le flux de données transmises. Le champ "Window" dans l’en-tête TCP spécifie la quantité maximale d’octets que le destinataire peut traiter sans risquer un débordement. Cette fenêtre est ajustée dynamiquement pour refléter les ressources disponibles et les conditions réseau, optimisant ainsi l’équilibre entre débit et fiabilité.
 
 #### 2. Contrôle de la congestion
+
 TCP dispose de plusieurs algorithmes pour prévenir et résoudre les problèmes de congestion :
-- **Slow Start** : Lors de l’initialisation, la taille de la fenêtre de congestion augmente de manière exponentielle pour évaluer la capacité du réseau.
+
+- **Slow Start** : Lors de l’initialisation d’une connexion, TCP commence avec une fenêtre de congestion (cwnd) de petite taille, souvent un segment MSS (Maximum Segment Size). Cette taille double à chaque round-trip time (RTT) tant qu’aucune perte n’est détectée, permettant une montée en puissance rapide.
+
+Exemple : Si la fenêtre initiale est de 1 MSS, elle passe à 2 MSS au RTT suivant, puis à 4 MSS, etc.
 
 ![Capture d’écran 2024-12-29 132445](https://github.com/user-attachments/assets/031372ef-abfd-4a14-a5e0-00b85b3ff5c7)
 
 
-- **Congestion Avoidance** : Une fois un seuil critique atteint, l’augmentation devient linéaire pour réduire les risques de congestion.
+- **Congestion Avoidance** : Une fois que cwnd atteint un seuil pré-défini (ssthresh), TCP adopte une croissance plus prudente, augmentant linéairement plutôt qu’exponentiellement. Cette phase limite les risques de surcharge sur le réseau.
+
+Exemple : Après avoir atteint ssthresh, cwnd augmente de 1 MSS par RTT.
+
 - **Fast Recovery** : En cas de perte de segments détectée (via des ACKs dupliqués), TCP ajuste immédiatement la fenêtre pour rétablir un débit stable sans interrompre totalement la transmission.
 
 #### 3. Timeout et retransmission

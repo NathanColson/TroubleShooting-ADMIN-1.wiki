@@ -83,7 +83,7 @@ TCP reste l’un des protocoles les plus robustes et adaptés pour les communica
 ---
 
 ### Bibliographie
-1. RFC 793 - Transmission Control Protocol (1981)  
+1. RFC 793 - Transmission Control Protocol (1981)   
 2. Kurose, J. F., & Ross, K. W. (2017). *Computer Networking: A Top-Down Approach* (7th ed.). Pearson.    
 3. Notes de cours d'administration réseau, 2024.
 
